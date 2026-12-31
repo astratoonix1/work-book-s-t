@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,6 +31,11 @@ code{color:var(--c);overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600}details p{margin-top:8px;color:#c4c0ee}
 pre{overflow-x:auto;background:#02010c;padding:14px;border-radius:14px;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.warn{border:2px solid #fbbf24;background:#4a0d1f;border-radius:16px;padding:14px;margin-bottom:14px}
+h1{text-transform:uppercase;background:linear-gradient(90deg,#22e4ff,#fff,#ff4fc3,#22e4ff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}@keyframes shine{to{background-position:300%}}
+.glass{border-color:#9b6bff88;box-shadow:inset 0 0 24px #7c3aed33}.on{box-shadow:0 0 22px #db2777}
+body{background-image:linear-gradient(#22e4ff12 1px,transparent 1px),linear-gradient(90deg,#ff4fc312 1px,transparent 1px);background-size:40px 40px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -41,11 +46,12 @@ pre{overflow-x:auto;background:#02010c;padding:14px;border-radius:14px;font-size
   <nav class="hidden md:flex gap-2" data-nav></nav>
 </header>
 
+<div id="langs" class="flex justify-center gap-2 py-3"></div>
 <section class="relative min-h-[82vh] flex items-end justify-center text-center px-4 pb-10 overflow-hidden">
   <canvas id="scene" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
   <div class="relative max-w-3xl">
-    <h1 class="text-3xl md:text-6xl font-extrabold leading-tight" style="text-shadow:0 0 30px #7c3aed">Advance Auto-Filter Movie Bot</h1>
-    <p class="mt-4 text-lg">Telegram movie bot ko chalana aur deploy karna seekhein.</p>
+    <h1 class="text-3xl md:text-6xl font-extrabold leading-tight" style="filter:drop-shadow(0 0 18px #7c3aed)">Advance Auto-Filter Movie Bot</h1>
+    <p id="sub" class="mt-4 text-lg"></p>
     <p class="mt-2 text-violet-200">Creator: <b>Raj Dev (@raj_dev_01)</b>, AstraToonix ecosystem</p>
     <div class="mt-5 flex flex-wrap justify-center gap-3">
       <a class="btn on" href="https://t.me/raj_dev_01" target="_blank" rel="noopener">Telegram @raj_dev_01</a>
@@ -59,104 +65,138 @@ pre{overflow-x:auto;background:#02010c;padding:14px;border-radius:14px;font-size
 <footer class="text-center px-4 py-8 text-sm text-violet-200 border-t border-white/10">
   <p><b>Raj Dev (@raj_dev_01)</b> | AstraToonix</p>
   <p>Educational Purpose | MIT License | © 2027 All Rights Reserved</p>
-  <p class="mt-1">Sirf wahi content share karein jiske aapke paas rights hain.</p>
+  <p id="safe" class="mt-1"></p>
   <p class="mt-2"><a class="underline" href="https://t.me/raj_dev_01" target="_blank" rel="noopener">Telegram</a> | <a class="underline" href="https://youtube.com/@AstraToonix" target="_blank" rel="noopener">YouTube</a></p>
 </footer>
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 flex justify-around gap-1 p-2 bg-[#0b0824] text-xs" style="padding-bottom:max(8px,env(safe-area-inset-bottom))" data-nav></nav>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const TABS=['🚀 Use Kaise Karein','⚙️ Setup & Deploy','❓ Sawal-Jawab'];
-let tab=0,step=0,plat='Render';const vals={};
-
-const art=(icon,i)=>`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${i}" x2="1" y2="1"><stop stop-color="#22e4ff"/><stop offset=".55" stop-color="#9b6bff"/><stop offset="1" stop-color="#ff4fc3"/></linearGradient></defs><path d="M50 8 90 30v40L50 92 10 70V30Z" fill="url(#g${i})"/><path d="M50 52 90 30v40L50 92Z" fill="#000" opacity=".3"/><path d="M50 8 90 30 50 52 10 30Z" fill="#fff" opacity=".25"/><text x="50" y="63" font-size="34" text-anchor="middle">${icon}</text></svg>`;
-const card=(x,i)=>`<article class="glass tilt in">${art(x[0],i)}<h3 class="my-2">${x[1]}</h3><p class="text-violet-200">${x[2]}</p></article>`;
-
+const LS='rajbot-guide',SECRET=/TOKEN|MONGO_URI|REDIS_URL|API_KEY/;
+let st={l:0,tab:0,step:0,plat:'Render',vals:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(LS))||{})}catch{}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({...st,vals:Object.fromEntries(Object.entries(st.vals).filter(([k])=>!SECRET.test(k)))}))}catch{}};
+const L=s=>s.split('|')[st.l];
+const U={
+tabs:['📖 Guide|📖 गाइड|📖 গাইড','⌨️ Commands|⌨️ कमांड|⌨️ কমান্ড','⚙️ Setup|⚙️ सेटअप|⚙️ সেটআপ','❓ FAQ|❓ सवाल-जवाब|❓ প্রশ্নোত্তর'],
+sub:'Learn to use and deploy your Telegram movie bot.|अपना Telegram मूवी बॉट चलाना और डिप्लॉय करना सीखें।|আপনার Telegram মুভি বট চালানো ও ডিপ্লয় করা শিখুন।',
+safe:'Share only content you have the rights to.|सिर्फ़ वही कंटेंट शेयर करें जिसके अधिकार आपके पास हैं।|শুধু সেই কনটেন্ট শেয়ার করুন যার অধিকার আপনার আছে।',
+find:'Search a command...|कमांड खोजें...|কমান্ড খুঁজুন...',
+tap:'Tap a command to copy it.|कॉपी करने के लिए कमांड दबाएँ।|কপি করতে কমান্ডে চাপুন।',
+where:'What is it for?|यह किस काम का है?|এটি কী কাজে লাগে?',
+back:'← Back|← पीछे|← পিছনে',next:'Next →|आगे →|পরবর্তী →',
+note:'Secrets are never saved or sent. Other values stay in this browser. Empty fields are left out of the file.|सीक्रेट न सेव होते हैं, न भेजे जाते हैं। बाकी वैल्यू इसी ब्राउज़र में रहती हैं। खाली फ़ील्ड फ़ाइल में नहीं जाते।|সিক্রেট সেভ বা পাঠানো হয় না। বাকি মান এই ব্রাউজারেই থাকে। খালি ঘর ফাইলে যায় না।',
+copy:'Copy .env|.env कॉपी करें|.env কপি করুন',dl:'Download .env|.env डाउनलोड करें|.env ডাউনলোড করুন',clear:'Clear saved values|सेव वैल्यू मिटाएँ|সেভ করা মান মুছুন',
+done:'Done|हो गया|হয়ে গেছে',fail:'Copy failed. Open the preview and copy by hand.|कॉपी नहीं हुआ। प्रीव्यू खोलकर कॉपी करें।|কপি হয়নি। প্রিভিউ খুলে কপি করুন।',
+badId:'Use only -100... IDs.|सिर्फ़ -100... वाली ID डालें।|শুধু -100... আইডি দিন।',
+badLink:'Use https://t.me/... or @username, not a numeric ID.|संख्या वाली ID नहीं, https://t.me/... या @username डालें।|সংখ্যার আইডি নয়, https://t.me/... বা @username দিন।',
+warn:'⚠️ Channel variables take -100... IDs and the bot must be Admin there. Button variables take only a t.me link or @username.|⚠️ चैनल वेरिएबल में -100... ID डालें और बॉट को वहाँ Admin बनाएँ। बटन वेरिएबल में सिर्फ़ t.me लिंक या @username डालें।|⚠️ চ্যানেল ভেরিয়েবলে -100... আইডি দিন এবং বটকে সেখানে Admin করুন। বাটন ভেরিয়েবলে শুধু t.me লিংক বা @username দিন।'};
+const steps=['Platform|प्लेटफ़ॉर्म|প্ল্যাটফর্ম','Bot and owner|बॉट और ओनर|বট ও ওনার','Channels and links|चैनल और लिंक|চ্যানেল ও লিংক','Database and API|डेटाबेस और API|ডেটাবেস ও API','Server and limits|सर्वर और लिमिट|সার্ভার ও লিমিট','.env and deploy|.env और डिप्लॉय|.env ও ডিপ্লয়'];
 const guide=[
-['🔎','Movie search','<code>/search Movie Name</code> bhejein, ya seedha movie ka naam type karein. Result button se apni file chunein.'],
-['🔥','Popular aur request','<code>/top</code> se popular movies dekhein. Movie na mile to request karein, jo admin tak jaati hai.'],
-['🌐','4 languages','Bot ke language option se English, Hindi, Bengali ya Assamese chunein.'],
-['🎁','Free credits','Invite & Earn: +2<br>📅 Daily Bonus: 7-day streak par +2<br>🎟 Redeem Code: code daal kar credits lein'],
-['💎','Stream, Top-Up, Premium','<b>Stream Online:</b> file online dekhna.<br><b>Top-Up:</b> extra credits lena.<br><b>Premium:</b> plan ke saath zyada daily limit aur benefits.']];
-
-const help={
-BOT_TOKEN:'Telegram par @BotFather → /newbot. Token kisi ko na dein.',
-OWNER_ID:'@userinfobot se apni numeric ID lein.',
-OWNER_NAME:'Aapka display name.',
-OWNER_USERNAME:'Aapka Telegram username.',
-ADMIN_IDS:'Admins ki numeric IDs, comma se alag.',
-MONGO_URI:'MongoDB Atlas → free cluster → Connect → Drivers. Database user banayein aur Network Access set karein.',
-MONGO_DB_NAME:'Koi bhi naam, jaise moviebot.',
-REDIS_URL:'Upstash ya Redis Cloud par database banakar redis:// ya rediss:// URL copy karein.',
-DB_CHANNEL_IDS:'File channel ki -100... ID. Bot ko Admin banayein.',
-TMDB_API_KEY:'themoviedb.org → Settings → API.',
-LOG_CHANNEL_ID:'Private log channel ki -100... ID.',
-UPDATE_CHANNEL_ID:'Update channel ki -100... ID.',
-FORCE_SUB_CHANNELS:'Join karwane wale channels ki -100... IDs, comma se.',
-MOVIE_GROUP:'https://t.me/... link ya @username.',
-OFFICIAL_CHANNEL:'https://t.me/... link ya @username.',
-UPDATE_CHANNEL:'https://t.me/... link ya @username.',
-SUPPORT_GROUP:'https://t.me/... link ya @username.',
-FREE_DAILY_SEARCH_LIMIT:'Free user ki roz ki search limit.',
-PREMIUM_DAILY_SEARCH_LIMIT:'Premium user ki roz ki search limit.',
-RESULTS_PER_PAGE:'Ek page par kitne results.',
-DEFAULT_LANGUAGE:'en, hi, bn ya as (repo ke codes se match karein).',
-BANNER_URL:'Banner image ka direct https link.',
-LOG_LEVEL:'INFO rakhein; debugging mein DEBUG.',
-PORT:'Web server port. Render/Koyeb ki port setting se match karein.'};
-const keys=Object.keys(help);
-const G={main:keys.slice(0,10),ch:['DB_CHANNEL_IDS',...keys.slice(10,17)],opt:keys.slice(17)};
-
-const bad=(k,v)=>{if(!v)return'';
-if(/CHANNEL_IDS?$|FORCE_SUB/.test(k))return v.split(/[,\s]+/).filter(Boolean).every(x=>/^-100\d+$/.test(x))?'':'Sirf -100... wali ID daalein.';
-if(/_GROUP$|^(OFFICIAL|UPDATE)_CHANNEL$/.test(k))return /^(https:\/\/t\.me\/\S+|@\w+)$/.test(v)?'':'Numeric ID nahi. https://t.me/... ya @username daalein.';return''};
-
-const fields=list=>list.map(k=>`<div class="glass"><label><code>${k}</code><input data-k="${k}" autocomplete="off" spellcheck="false" type="${/TOKEN|URI|URL$|API_KEY/.test(k)&&k!='BANNER_URL'?'password':'text'}"></label><p class="text-sm text-pink-300" data-err="${k}"></p><details class="mt-2 text-sm"><summary>Yeh kahan se milega?</summary><p>${help[k]}</p></details></div>`).join('');
-
-const env=()=>keys.map(k=>`${k}=${(vals[k]||'').trim()}`).join('\n')+'\n';
-
+['🤖','Start the bot|बॉट शुरू करें|বট চালু করুন','Send /start for the menu and /help for all commands.|मेन्यू के लिए /start और सभी कमांड के लिए /help भेजें।|মেনুর জন্য /start এবং সব কমান্ডের জন্য /help পাঠান।'],
+['🔎','Find a movie|मूवी खोजें|মুভি খুঁজুন','Use /search Name. Browse /top, /trending or /latest.|/search नाम लिखें। /top, /trending या /latest भी देखें।|/search নাম লিখুন। /top, /trending বা /latest দেখুন।'],
+['🌐','Change language|भाषा बदलें|ভাষা বদলান','The bot supports en, hi, bn and as through /language.|/language से en, hi, bn और as चुनें।|/language দিয়ে en, hi, bn ও as বেছে নিন।'],
+['🎁','Free credits|फ्री क्रेडिट|ফ্রি ক্রেডিট','/invite gives +2. /claim gives +2 on a 7-day streak. /redeem takes a promo code.|/invite से +2, /claim से 7 दिन की स्ट्रीक पर +2, /redeem से प्रोमो कोड।|/invite-এ +2, /claim-এ ৭ দিনের স্ট্রিকে +2, /redeem-এ প্রোমো কোড।']];
+const cmds=[
+['Basics|बुनियादी|প্রাথমিক',`start|Start the bot, banner and main menu|बॉट शुरू करें, बैनर और मेन मेन्यू|বট চালু, ব্যানার ও মেন মেনু
+help|All commands by category|कैटेगरी के हिसाब से सभी कमांड|ক্যাটাগরি অনুযায়ী সব কমান্ড
+about|Bot details and features|बॉट की जानकारी और फ़ीचर|বটের বিবরণ ও ফিচার
+developer|Creator, disclaimer, license, photo|क्रिएटर, डिस्क्लेमर, लाइसेंस, फ़ोटो|নির্মাতা, ডিসক্লেইমার, লাইসেন্স, ছবি`],
+['Search|खोज|অনুসন্ধান',`search|Search a movie or series by name|नाम से मूवी या सीरीज़ खोजें|নাম দিয়ে মুভি বা সিরিজ খুঁজুন
+top|Popular movies|लोकप्रिय मूवी|জনপ্রিয় মুভি
+trending|Trending movies|ट्रेंडिंग मूवी|ট্রেন্ডিং মুভি
+latest|Newly added movies|नई जोड़ी गई मूवी|নতুন যোগ করা মুভি
+tmdb|Details and poster from TMDB|TMDB से जानकारी और पोस्टर|TMDB থেকে বিবরণ ও পোস্টার`],
+['Account and plans|खाता और प्लान|অ্যাকাউন্ট ও প্ল্যান',`account|Profile, credits and quota|प्रोफ़ाइल, क्रेडिट और कोटा|প্রোফাইল, ক্রেডিট ও কোটা
+history|Your search history|आपकी सर्च हिस्ट्री|আপনার সার্চ হিস্ট্রি
+language|Change language (en, hi, bn, as)|भाषा बदलें (en, hi, bn, as)|ভাষা বদলান (en, hi, bn, as)
+settings|Set preferences|पसंद सेट करें|পছন্দ সেট করুন
+plans|Premium plans and pricing|प्रीमियम प्लान और कीमत|প্রিমিয়াম প্ল্যান ও দাম
+myplan|Your active plan and validity|आपका चालू प्लान और वैधता|আপনার সক্রিয় প্ল্যান ও মেয়াদ`],
+['Free credits|फ्री क्रेडिट|ফ্রি ক্রেডিট',`freecredits|Credits hub with voice guide|क्रेडिट हब और वॉइस गाइड|ক্রেডিট হাব ও ভয়েস গাইড
+invite|Invite friends for bonus credits|दोस्तों को बुलाकर बोनस पाएँ|বন্ধুদের ডেকে বোনাস পান
+referral|Same purpose as /invite|/invite वाला ही काम|/invite-এর মতোই কাজ
+claim|Claim daily or streak bonus|डेली या स्ट्रीक बोनस लें|দৈনিক বা স্ট্রিক বোনাস নিন
+redeem|Get credits with a promo code|प्रोमो कोड से क्रेडिट पाएँ|প্রোমো কোডে ক্রেডিট পান
+cancel|Stop a running input or process|चल रहा इनपुट या काम रोकें|চলমান ইনপুট বা কাজ থামান`],
+['Admin and owner only|सिर्फ़ Admin और Owner|শুধু Admin ও Owner',`genpromo|Admin: create redeem codes|Admin: रिडीम कोड बनाएँ|Admin: রিডিম কোড তৈরি
+addadmin|Owner: add an admin|Owner: admin जोड़ें|Owner: admin যোগ করুন
+removeadmin|Owner: remove an admin|Owner: admin हटाएँ|Owner: admin সরান
+backup|Owner: back up the database|Owner: डेटाबेस बैकअप लें|Owner: ডেটাবেস ব্যাকআপ
+restore|Owner: restore from backup|Owner: बैकअप से वापस लाएँ|Owner: ব্যাকআপ থেকে ফেরান
+resetdb|Owner: reset the database. Back up first!|Owner: डेटाबेस रीसेट। पहले बैकअप लें!|Owner: ডেটাবেস রিসেট। আগে ব্যাকআপ নিন!`]];
+const V=[`BOT_TOKEN|Token from @BotFather that runs the bot|@BotFather से मिला टोकन, इसी से बॉट चलता है|@BotFather-এর টোকেন, এতে বট চলে
+OWNER_ID|Owner's numeric Telegram ID, full control|ओनर की संख्या वाली ID, पूरा कंट्रोल|ওনারের সংখ্যার আইডি, পূর্ণ নিয়ন্ত্রণ
+OWNER_NAME|Owner name shown in the bot|बॉट में दिखने वाला ओनर का नाम|বটে দেখানো ওনারের নাম
+OWNER_USERNAME|Owner's @username|ओनर का @username|ওনারের @username
+ADMIN_IDS|Admin IDs, comma separated|Admin की ID, कॉमा से अलग|Admin আইডি, কমা দিয়ে
+BOT_NAME|Bot display name|बॉट का नाम|বটের নাম
+BOT_VERSION|Bot version number|बॉट का वर्ज़न|বটের ভার্সন`,
+`LOG_CHANNEL_ID|Private channel for logs and requests (0 = off)|लॉग और रिक्वेस्ट का प्राइवेट चैनल (0 = बंद)|লগ ও রিকোয়েস্টের প্রাইভেট চ্যানেল (0 = বন্ধ)
+DB_CHANNEL_IDS|Private movie storage channels, auto-indexed|मूवी रखने वाले प्राइवेट चैनल, ऑटो इंडेक्स|মুভি রাখার প্রাইভেট চ্যানেল, অটো ইনডেক্স
+FORCE_SUB_CHANNELS|Channels users must join first|यूज़र को पहले जॉइन करने वाले चैनल|ব্যবহারকারীকে আগে যে চ্যানেলে যোগ দিতে হবে
+MOVIE_GROUP|Movie Group button|मूवी ग्रुप बटन|মুভি গ্রুপ বাটন
+OFFICIAL_CHANNEL|Official Channel button|ऑफ़िशियल चैनल बटन|অফিশিয়াল চ্যানেল বাটন
+UPDATE_CHANNEL|Update Channel button|अपडेट चैनल बटन|আপডেট চ্যানেল বাটন
+SUPPORT_GROUP|Support Group button|सपोर्ट ग्रुप बटन|সাপোর্ট গ্রুপ বাটন`,
+`MONGO_URI|MongoDB Atlas link for users, files, plans, settings|यूज़र, फ़ाइल, प्लान, सेटिंग के लिए MongoDB Atlas लिंक|ইউজার, ফাইল, প্ল্যান, সেটিংসের MongoDB Atlas লিংক
+MONGO_DB_NAME|Database name|डेटाबेस का नाम|ডেটাবেসের নাম
+REDIS_URL|Redis cache for fast search, cooldown, quota|तेज़ सर्च, कूलडाउन, कोटा के लिए Redis|দ্রুত সার্চ, কুলডাউন, কোটার জন্য Redis
+REDIS_KEY_PREFIX|Prefix for Redis keys|Redis keys का प्रीफ़िक्स|Redis key-এর প্রিফিক্স
+TMDB_API_KEY|Posters, ratings and details|पोस्टर, रेटिंग और जानकारी|পোস্টার, রেটিং ও বিবরণ`,
+`GEMINI_API_KEY|Gemini AI calls (AI Studio injects it)|Gemini AI कॉल (AI Studio खुद डालता है)|Gemini AI কল (AI Studio নিজে দেয়)
+APP_URL|Hosted app URL for links, OAuth, API|होस्ट का URL: लिंक, OAuth, API|হোস্ট URL: লিংক, OAuth, API
+BANNER_URL|/start banner: HTTPS URL or file_id|/start बैनर: HTTPS URL या file_id|/start ব্যানার: HTTPS URL বা file_id
+HOSTING_PROVIDER|Koyeb, Render or Docker|Koyeb, Render या Docker|Koyeb, Render বা Docker
+FREE_DAILY_SEARCH_LIMIT|Free user daily searches|फ्री यूज़र की रोज़ की सर्च|ফ্রি ইউজারের দৈনিক সার্চ
+PREMIUM_DAILY_SEARCH_LIMIT|Premium daily searches|प्रीमियम की रोज़ की सर्च|প্রিমিয়ামের দৈনিক সার্চ
+RESULTS_PER_PAGE|Results per page|हर पेज पर नतीजे|প্রতি পেজে ফলাফল
+DEFAULT_LANGUAGE|en, hi, bn or as|en, hi, bn या as|en, hi, bn বা as
+PORT|Health check port (default 8000)|हेल्थ चेक पोर्ट (डिफ़ॉल्ट 8000)|হেলথ চেক পোর্ট (ডিফল্ট 8000)
+LOG_LEVEL|INFO or DEBUG|INFO या DEBUG|INFO বা DEBUG`].map(g=>g.split('\n').map(r=>{const[k,...d]=r.split('|');return[k,d.join('|')]}));
+const keys=V.flat().map(x=>x[0]);
 const deploy={
-Render:['Bot ka code apne GitHub repo mein rakhein. <code>.env</code> commit na karein.','render.com → New → Web Service → repo connect karein.','Dockerfile ho to Docker runtime chunein, warna README wale build/start commands daalein.','Environment section mein .env ki values add karein.','Deploy karein aur Logs check karein. Free service idle hone par so sakti hai.'],
-Koyeb:['Code GitHub par push karein, <code>.env</code> ke bina.','koyeb.com → Create Service → GitHub repo chunein.','Builder mein Dockerfile ya Buildpack (README ke commands) chunein.','Environment variables add karein, secrets ko Secret rakhein.','Exposed port ko <code>PORT</code> se match karke Deploy karein, phir logs dekhein.'],
-'Docker / VPS':['VPS par Docker install karein.','<code>git clone</code> se apna repo laayein aur us folder mein jaayein (Dockerfile zaroori hai).','Download ki hui file ko usi folder mein <code>.env</code> naam se rakhein.','<code>docker build -t moviebot .</code>','<code>docker run -d --name moviebot --restart unless-stopped --env-file .env moviebot</code>','<code>docker logs -f moviebot</code> se check karein.']};
-
+Koyeb:['Create a Web Service linked to your GitHub repo.|GitHub repo से जुड़ी Web Service बनाएँ।|GitHub repo যুক্ত করে Web Service বানান।','Choose Docker (uses the root Dockerfile).|Docker चुनें (root की Dockerfile)।|Docker বেছে নিন (root-এর Dockerfile)।','Set port 8000 and health path /healthz.|पोर्ट 8000 और health path /healthz रखें।|পোর্ট 8000 ও health path /healthz দিন।','Add the .env values as secrets and deploy.|.env वैल्यू secrets में डालकर deploy करें।|.env মান secrets-এ দিয়ে deploy করুন।'],
+Render:['Choose New → Blueprint and connect the repo (render.yaml).|New → Blueprint चुनकर repo जोड़ें (render.yaml)।|New → Blueprint বেছে repo যুক্ত করুন (render.yaml)।','Fill in the .env values and deploy.|.env वैल्यू भरकर deploy करें।|.env মান দিয়ে deploy করুন।','Check the logs, then send /start.|लॉग देखें, फिर /start भेजें।|লগ দেখে /start পাঠান।'],
+'Docker / VPS':['Clone your repo and put the .env file in its root.|repo clone करें और root में .env रखें।|repo clone করে root-এ .env রাখুন।','docker compose up -d --build','docker compose logs -f bot','curl http://127.0.0.1:8000/healthz']};
 const faq=[
-['Private channel ki ID kaise milegi?','Channel ke kisi message ka link copy karein. <code>t.me/c/1234567890/5</code> ho to ID <code>-1001234567890</code> hai.'],
-['Bot channel mein kaam nahi kar raha?','Bot ko har backend channel mein Admin banayein aur zaroori permissions (post, invite links) dein.'],
-['Free MongoDB aur Redis kaise milega?','MongoDB Atlas ka free cluster aur Upstash ya Redis Cloud ka free plan use karein. Limits unki site par check karein.'],
-['Button par "wrong link" error?','Button variable mein -100 ID mat daalein. Poora https://t.me/... link ya @username daalein, phir redeploy karein.'],
-['Bot reply nahi karta?','Logs dekhein, BOT_TOKEN aur MONGO_URI check karein, aur ek hi token se do instance na chalayein.'],
-['MIT License attribution ka rule?','Copies ya bade hisson mein copyright notice aur MIT license text saath rakhna zaroori hai. Raj Dev (@raj_dev_01) ka credit na hatayein.']];
-
-const names=['Platform','Required .env','Channels & Buttons','Optional','.env Generator','Deploy'];
-function wizard(){
-const s=[
-()=>`<div class="grid md:grid-cols-3 gap-4">${Object.keys(deploy).map((p,i)=>`<button class="glass tilt ${p==plat?'on':''}" data-plat="${p}" aria-pressed="${p==plat}">${art(['☁️','🚀','🐳'][i],20+i)}<h3>${p}</h3></button>`).join('')}</div>`,
-()=>`<div class="grid md:grid-cols-2 gap-3">${fields(G.main)}</div>`,
-()=>`<div class="rounded-2xl border-2 border-amber-400 bg-red-950/60 p-4 mb-4"><b>⚠️ Dhyan dein</b><p>Backend channels (<code>DB_CHANNEL_IDS, LOG_CHANNEL_ID, UPDATE_CHANNEL_ID, FORCE_SUB_CHANNELS</code>) mein sirf <code>-100...</code> ID, aur bot Admin ho.</p><p class="mt-2">Buttons (<code>MOVIE_GROUP, OFFICIAL_CHANNEL, UPDATE_CHANNEL, SUPPORT_GROUP</code>) mein numeric ID MAT daalein, sirf <code>https://t.me/...</code> ya <code>@username</code>.</p></div><div class="grid md:grid-cols-2 gap-3">${fields(G.ch)}</div>`,
-()=>`<div class="grid md:grid-cols-2 gap-3">${fields(G.opt)}</div>`,
-()=>`<p>Values aapke browser mein hi rehti hain, kahin bheji nahi jaati. Page reload par mit jaati hain.</p><p class="my-2 text-pink-300">${G.main.filter(k=>!vals[k]?.trim()).length} required values khaali hain. ${keys.filter(k=>bad(k,vals[k]?.trim())).length} values galat format mein hain.</p><details class="glass my-3"><summary>Preview (secrets dikhenge)</summary><pre id="pre"></pre></details><button class="btn on" id="copy">Copy .env</button> <button class="btn" id="dl">Download .env</button> <span id="msg" role="status"></span>`,
-()=>`<h3 class="mb-3">${plat} par deploy</h3><ol class="space-y-3">${deploy[plat].map((t,i)=>`<li class="glass in"><b>${i+1}.</b> ${t}</li>`).join('')}</ol>`];
-return `<div class="flex gap-2 overflow-x-auto pb-3">${names.map((n,i)=>`<button class="btn text-sm whitespace-nowrap ${i==step?'on':''}" data-step="${i}">${i+1}. ${n}</button>`).join('')}</div><h2 class="text-xl my-4">${names[step]}</h2><div class="in">${s[step]()}</div><div class="flex justify-between mt-6"><button class="btn" data-step="${step-1}" ${step?'':'style="visibility:hidden"'}>← Back</button><button class="btn on" data-step="${step+1}" ${step<5?'':'style="visibility:hidden"'}>Next →</button></div>`}
-
-function render(){
-$('#main').innerHTML=tab==0?`<h2 class="text-2xl mb-5">Bot kaise use karein?</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">${guide.map(card).join('')}</div>`:tab==1?wizard():`<h2 class="text-2xl mb-5">Sawal-Jawab</h2>${faq.map(f=>`<details class="glass mb-3 in"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}`;
-$$('[data-nav]').forEach(n=>n.innerHTML=TABS.map((t,i)=>`<button class="btn ${i==tab?'on':''}" data-tab="${i}" aria-pressed="${i==tab}">${t}</button>`).join(''));
-$$('[data-k]').forEach(e=>{e.value=vals[e.dataset.k]||'';check(e)});
-if($('#pre'))$('#pre').textContent=env();
-progress()}
+['How to get a private channel ID?|प्राइवेट चैनल की ID कैसे मिलेगी?|প্রাইভেট চ্যানেলের আইডি কীভাবে পাব?','Copy a message link. t.me/c/1234567890/5 means -1001234567890.|किसी मैसेज का लिंक कॉपी करें। t.me/c/1234567890/5 यानी -1001234567890।|একটি মেসেজের লিংক কপি করুন। t.me/c/1234567890/5 মানে -1001234567890।'],
+['Button shows a wrong link error?|बटन पर गलत लिंक error?|বাটনে ভুল লিংক error?','Use a t.me link or @username, then redeploy.|t.me लिंक या @username डालकर redeploy करें।|t.me লিংক বা @username দিয়ে redeploy করুন।'],
+['Bot does not reply?|बॉट जवाब नहीं देता?|বট উত্তর দিচ্ছে না?','Check logs, BOT_TOKEN and MONGO_URI. Run only one instance per token.|लॉग, BOT_TOKEN, MONGO_URI जाँचें। एक टोकन पर एक ही instance चलाएँ।|লগ, BOT_TOKEN, MONGO_URI দেখুন। এক টোকেনে একটিই instance চালান।'],
+['License rule?|लाइसेंस का नियम?|লাইসেন্সের নিয়ম?','Keep the creator attribution and license notice in forks and deployments.|fork और deployment में क्रिएटर क्रेडिट और license notice रखें।|fork ও deployment-এ নির্মাতার ক্রেডিট ও license notice রাখুন।']];
+const art=(icon,i)=>`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${i}" x2="1" y2="1"><stop stop-color="#22e4ff"/><stop offset=".55" stop-color="#9b6bff"/><stop offset="1" stop-color="#ff4fc3"/></linearGradient></defs><path d="M50 8 90 30v40L50 92 10 70V30Z" fill="url(#g${i})"/><path d="M50 52 90 30v40L50 92Z" fill="#000" opacity=".3"/><text x="50" y="63" font-size="34" text-anchor="middle">${icon}</text></svg>`;
+const bad=(k,v)=>{if(!v)return'';
+if(/CHANNEL_IDS?$|FORCE_SUB/.test(k))return(k=='LOG_CHANNEL_ID'&&v=='0')||v.split(/[,\s]+/).filter(Boolean).every(x=>/^-100\d+$/.test(x))?'':L(U.badId);
+if(/_GROUP$|^(OFFICIAL|UPDATE)_CHANNEL$/.test(k))return/^(https:\/\/t\.me\/\S+|@\w+)$/.test(v)?'':L(U.badLink);return''};
+const fields=g=>`<div class="grid md:grid-cols-2 gap-3">${g.map(([k,d])=>`<div class="glass"><label><code>${k}</code><input data-k="${k}" autocomplete="off" spellcheck="false" type="${SECRET.test(k)?'password':'text'}"></label><p class="text-sm text-pink-300" data-err="${k}"></p><details class="mt-2 text-sm"><summary>${L(U.where)}</summary><p>${L(d)}</p></details></div>`).join('')}</div>`;
+const env=()=>keys.filter(k=>st.vals[k]?.trim()).map(k=>`${k}=${st.vals[k].trim()}`).join('\n')+'\n';
+const btn=(cls,attr,text)=>`<button class="btn ${cls}" ${attr}>${text}</button>`;
+function wizard(){const s=st.step;let body;
+if(s==0)body=`<div class="grid md:grid-cols-3 gap-4">${Object.keys(deploy).map((p,i)=>`<button class="glass tilt ${p==st.plat?'on':''}" data-plat="${p}" aria-pressed="${p==st.plat}">${art(['🚀','☁️','🐳'][i],20+i)}<h3>${p}</h3></button>`).join('')}</div>`;
+else if(s<5)body=(s==2?`<p class="warn">${L(U.warn)}</p>`:'')+fields(V[s-1]);
+else body=`<p>${L(U.note)}</p><details class="glass my-3"><summary>Preview</summary><pre id="pre"></pre></details><div class="flex flex-wrap gap-2">${btn('on','id="copy"',L(U.copy))}${btn('','id="dl"',L(U.dl))}${btn('','id="clear"',L(U.clear))}</div><p id="msg" role="status"></p><h3 class="my-3">${st.plat}</h3><ol class="space-y-3">${deploy[st.plat].map((t,i)=>`<li class="glass"><b>${i+1}.</b> ${t.includes('|')?L(t):`<code>${t}</code>`}</li>`).join('')}</ol>`;
+return`<div class="flex gap-2 overflow-x-auto pb-3">${steps.map((n,i)=>btn('text-sm whitespace-nowrap '+(i==s?'on':''),`data-step="${i}"`,`${i+1}. ${L(n)}`)).join('')}</div><h2 class="text-xl my-4">${L(steps[s])}</h2><div class="in">${body}</div><div class="flex justify-between mt-6">${btn('',`data-step="${s-1}" ${s?'':'style="visibility:hidden"'}`,L(U.back))}${btn('on',`data-step="${s+1}" ${s<5?'':'style="visibility:hidden"'}`,L(U.next))}</div>`}
+function render(){const t=st.tab;document.documentElement.lang=['en','hi','bn'][st.l];
+$('#sub').textContent=L(U.sub);$('#safe').textContent=L(U.safe);
+$('#main').innerHTML=t==0?`<div class="grid md:grid-cols-2 gap-4">${guide.map((g,i)=>`<article class="glass tilt in">${art(g[0],i)}<h3 class="my-2">${L(g[1])}</h3><p>${L(g[2])}</p></article>`).join('')}</div>`
+:t==1?`<input id="q" placeholder="${L(U.find)}" aria-label="${L(U.find)}"><p class="my-2" id="msg" role="status">${L(U.tap)}</p>${cmds.map(([h,rows])=>`<section class="group"><h2 class="text-lg mt-6 mb-3">${L(h)}</h2><div class="grid md:grid-cols-2 gap-3">${rows.split('\n').map(r=>{const[c,...d]=r.split('|');return`<button class="glass cmd text-left" data-cmd="/${c}"><code>/${c}</code><br>${L(d.join('|'))}</button>`}).join('')}</div></section>`).join('')}`
+:t==2?wizard():faq.map(f=>`<details class="glass mb-3 in"><summary>${L(f[0])}</summary><p>${L(f[1])}</p></details>`).join('');
+$$('[data-nav]').forEach(n=>n.innerHTML=U.tabs.map((x,i)=>btn(i==t?'on':'',`data-tab="${i}" aria-pressed="${i==t}"`,L(x))).join(''));
+$('#langs').innerHTML=['English','हिन्दी','বাংলা'].map((x,i)=>btn(i==st.l?'on':'',`data-lang="${i}" aria-pressed="${i==st.l}"`,x)).join('');
+$$('[data-k]').forEach(e=>{e.value=st.vals[e.dataset.k]||'';check(e)});
+if($('#pre'))$('#pre').textContent=env();progress()}
 function check(e){const k=e.dataset.k;$(`[data-err="${k}"]`).textContent=bad(k,e.value.trim())}
-function progress(){const h=document.documentElement,p=Math.min(1,scrollY/(h.scrollHeight-innerHeight||1));$('#bar').style.transform=`scaleX(${p})`;$('#bar').style.filter=`hue-rotate(${p*140}deg)`;$('#status').textContent=(tab==1?`Step ${step+1}/6`:TABS[tab])+` | ${Math.round(p*100)}%`}
+function progress(){const h=document.documentElement,p=Math.min(1,scrollY/(h.scrollHeight-innerHeight||1));$('#bar').style.transform=`scaleX(${p})`;$('#bar').style.filter=`hue-rotate(${p*140}deg)`;$('#status').textContent=(st.tab==2?`${st.step+1}/6 | `:'')+Math.round(p*100)+'%'}
 addEventListener('scroll',progress,{passive:true});
-addEventListener('input',e=>{if(e.target.dataset.k){vals[e.target.dataset.k]=e.target.value;check(e.target)}});
-addEventListener('click',async e=>{
-const b=e.target.closest('button,.btn');if(!b)return;
-if(b.classList.contains('btn')){const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left-6+'px';s.style.top=e.clientY-r.top-6+'px';b.append(s);setTimeout(()=>s.remove(),600)}
-const d=b.dataset;
-if(b.id=='copy'){try{await navigator.clipboard.writeText(env());$('#msg').textContent='Copied .env'}catch{$('#pre').parentElement.open=true;$('#msg').textContent='Copy nahi hua. Preview se manually copy karein.'}}
-if(b.id=='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([env()],{type:'text/plain'}));a.download='.env';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('#msg').textContent='Download shuru. Naam badle to .env kar dein.'}
-if(d.tab||d.step||d.plat){setTimeout(()=>{if(d.tab)tab=+d.tab;if(d.step)step=+d.step;if(d.plat)plat=d.plat;render();if(!d.plat)$('#main').scrollIntoView()},160)}});
-addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;$$('.tilt').forEach(c=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=Math.abs(x)<.5&&Math.abs(y)<.5?`perspective(700px) rotateX(${-y*10}deg) rotateY(${x*10}deg)`:''})});
+addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st.vals[k]=e.target.value;check(e.target);save()}
+if(e.target.id=='q'){const q=e.target.value.toLowerCase();$$('.cmd').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));$$('.group').forEach(g=>g.hidden=!g.querySelector('.cmd:not([hidden])'))}});
+const copy=async text=>{try{await navigator.clipboard.writeText(text);$('#msg').textContent=L(U.done)+' ✓'}catch{$('#msg').textContent=L(U.fail)}};
+addEventListener('click',e=>{const b=e.target.closest('button,.btn');if(!b)return;const d=b.dataset;
+if(d.cmd)copy(d.cmd);if(b.id=='copy')copy(env());
+if(b.id=='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([env()],{type:'text/plain'}));a.download='.env';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+if(b.id=='clear'){st.vals={};save();render()}
+if(d.lang||d.tab||d.step||d.plat){if(d.lang)st.l=+d.lang;if(d.tab)st.tab=+d.tab;if(d.step)st.step=+d.step;if(d.plat)st.plat=d.plat;save();render();if(d.tab||d.step)$('#main').scrollIntoView()}});
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;$$('.tilt').forEach(c=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=Math.abs(x)<.5&&Math.abs(y)<.5?`perspective(700px) rotateX(${-y*12}deg) rotateY(${x*12}deg)`:''})});
 render();
 
 (()=>{if(!window.THREE)return;const cv=$('#scene');let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch{return}
