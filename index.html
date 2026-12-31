@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Advance Auto-Filter Movie Bot | Raj Dev, AstraToonix</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#22e4ff;--p:#9b6bff;--k:#ff4fc3}
+html{scroll-behavior:smooth}
+body{background:#060419;color:#e9e7ff;font-family:Outfit,system-ui,sans-serif;padding-bottom:84px}
+h1,h2,h3{font-family:Unbounded,sans-serif}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--c),var(--p),var(--k));border-radius:9px}
+#bar{position:fixed;top:0;left:0;height:5px;width:100%;transform-origin:left;transform:scaleX(0);z-index:60;background:linear-gradient(90deg,var(--c),var(--p),var(--k))}
+.glass{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(12px);border-radius:20px;padding:18px}
+.btn{position:relative;overflow:hidden;display:inline-block;padding:11px 18px;border-radius:99px;border:1px solid var(--p);font-weight:600;transition:box-shadow .25s,transform .25s}
+.btn:hover{box-shadow:0 0 24px var(--p);transform:translateY(-2px)}
+.on{background:linear-gradient(100deg,#0891b2,#7c3aed,#db2777);border-color:transparent;color:#fff}
+.rip{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;pointer-events:none;animation:rip .6s forwards}
+@keyframes rip{from{opacity:.7}to{transform:scale(18);opacity:0}}
+.tilt{transition:transform .15s,box-shadow .25s;transform-style:preserve-3d}
+.tilt:hover{box-shadow:0 14px 45px rgba(155,107,255,.45)}
+.art{width:84px;height:84px;filter:drop-shadow(0 0 10px var(--p));animation:float 4s ease-in-out infinite;transform:translateZ(30px)}
+@keyframes float{50%{translate:0 -7px}}
+.in{animation:in .45s ease both}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+input{width:100%;background:#0d0a2b;border:1px solid #4b4285;border-radius:12px;padding:10px;margin-top:4px}
+input:focus{outline:2px solid var(--c)}
+code{color:var(--c);overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}details p{margin-top:8px;color:#c4c0ee}
+pre{overflow-x:auto;background:#02010c;padding:14px;border-radius:14px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="sticky top-0 z-50 bg-[#060419]/80 backdrop-blur px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+  <div><b>AstraToonix</b> <span class="text-sm text-violet-300">by Raj Dev (@raj_dev_01)</span></div>
+  <span id="status" class="text-xs text-cyan-300" aria-live="polite"></span>
+  <nav class="hidden md:flex gap-2" data-nav></nav>
+</header>
+
+<section class="relative min-h-[82vh] flex items-end justify-center text-center px-4 pb-10 overflow-hidden">
+  <canvas id="scene" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
+  <div class="relative max-w-3xl">
+    <h1 class="text-3xl md:text-6xl font-extrabold leading-tight" style="text-shadow:0 0 30px #7c3aed">Advance Auto-Filter Movie Bot</h1>
+    <p class="mt-4 text-lg">Telegram movie bot ko chalana aur deploy karna seekhein.</p>
+    <p class="mt-2 text-violet-200">Creator: <b>Raj Dev (@raj_dev_01)</b>, AstraToonix ecosystem</p>
+    <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <a class="btn on" href="https://t.me/raj_dev_01" target="_blank" rel="noopener">Telegram @raj_dev_01</a>
+      <a class="btn" href="https://youtube.com/@AstraToonix" target="_blank" rel="noopener">YouTube @AstraToonix</a>
+    </div>
+  </div>
+</section>
+
+<main id="main" class="max-w-5xl mx-auto px-4 py-8 scroll-mt-16"></main>
+
+<footer class="text-center px-4 py-8 text-sm text-violet-200 border-t border-white/10">
+  <p><b>Raj Dev (@raj_dev_01)</b> | AstraToonix</p>
+  <p>Educational Purpose | MIT License | © 2027 All Rights Reserved</p>
+  <p class="mt-1">Sirf wahi content share karein jiske aapke paas rights hain.</p>
+  <p class="mt-2"><a class="underline" href="https://t.me/raj_dev_01" target="_blank" rel="noopener">Telegram</a> | <a class="underline" href="https://youtube.com/@AstraToonix" target="_blank" rel="noopener">YouTube</a></p>
+</footer>
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-50 flex justify-around gap-1 p-2 bg-[#0b0824] text-xs" style="padding-bottom:max(8px,env(safe-area-inset-bottom))" data-nav></nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TABS=['🚀 Use Kaise Karein','⚙️ Setup & Deploy','❓ Sawal-Jawab'];
+let tab=0,step=0,plat='Render';const vals={};
+
+const art=(icon,i)=>`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${i}" x2="1" y2="1"><stop stop-color="#22e4ff"/><stop offset=".55" stop-color="#9b6bff"/><stop offset="1" stop-color="#ff4fc3"/></linearGradient></defs><path d="M50 8 90 30v40L50 92 10 70V30Z" fill="url(#g${i})"/><path d="M50 52 90 30v40L50 92Z" fill="#000" opacity=".3"/><path d="M50 8 90 30 50 52 10 30Z" fill="#fff" opacity=".25"/><text x="50" y="63" font-size="34" text-anchor="middle">${icon}</text></svg>`;
+const card=(x,i)=>`<article class="glass tilt in">${art(x[0],i)}<h3 class="my-2">${x[1]}</h3><p class="text-violet-200">${x[2]}</p></article>`;
+
+const guide=[
+['🔎','Movie search','<code>/search Movie Name</code> bhejein, ya seedha movie ka naam type karein. Result button se apni file chunein.'],
+['🔥','Popular aur request','<code>/top</code> se popular movies dekhein. Movie na mile to request karein, jo admin tak jaati hai.'],
+['🌐','4 languages','Bot ke language option se English, Hindi, Bengali ya Assamese chunein.'],
+['🎁','Free credits','Invite & Earn: +2<br>📅 Daily Bonus: 7-day streak par +2<br>🎟 Redeem Code: code daal kar credits lein'],
+['💎','Stream, Top-Up, Premium','<b>Stream Online:</b> file online dekhna.<br><b>Top-Up:</b> extra credits lena.<br><b>Premium:</b> plan ke saath zyada daily limit aur benefits.']];
+
+const help={
+BOT_TOKEN:'Telegram par @BotFather → /newbot. Token kisi ko na dein.',
+OWNER_ID:'@userinfobot se apni numeric ID lein.',
+OWNER_NAME:'Aapka display name.',
+OWNER_USERNAME:'Aapka Telegram username.',
+ADMIN_IDS:'Admins ki numeric IDs, comma se alag.',
+MONGO_URI:'MongoDB Atlas → free cluster → Connect → Drivers. Database user banayein aur Network Access set karein.',
+MONGO_DB_NAME:'Koi bhi naam, jaise moviebot.',
+REDIS_URL:'Upstash ya Redis Cloud par database banakar redis:// ya rediss:// URL copy karein.',
+DB_CHANNEL_IDS:'File channel ki -100... ID. Bot ko Admin banayein.',
+TMDB_API_KEY:'themoviedb.org → Settings → API.',
+LOG_CHANNEL_ID:'Private log channel ki -100... ID.',
+UPDATE_CHANNEL_ID:'Update channel ki -100... ID.',
+FORCE_SUB_CHANNELS:'Join karwane wale channels ki -100... IDs, comma se.',
+MOVIE_GROUP:'https://t.me/... link ya @username.',
+OFFICIAL_CHANNEL:'https://t.me/... link ya @username.',
+UPDATE_CHANNEL:'https://t.me/... link ya @username.',
+SUPPORT_GROUP:'https://t.me/... link ya @username.',
+FREE_DAILY_SEARCH_LIMIT:'Free user ki roz ki search limit.',
+PREMIUM_DAILY_SEARCH_LIMIT:'Premium user ki roz ki search limit.',
+RESULTS_PER_PAGE:'Ek page par kitne results.',
+DEFAULT_LANGUAGE:'en, hi, bn ya as (repo ke codes se match karein).',
+BANNER_URL:'Banner image ka direct https link.',
+LOG_LEVEL:'INFO rakhein; debugging mein DEBUG.',
+PORT:'Web server port. Render/Koyeb ki port setting se match karein.'};
+const keys=Object.keys(help);
+const G={main:keys.slice(0,10),ch:['DB_CHANNEL_IDS',...keys.slice(10,17)],opt:keys.slice(17)};
+
+const bad=(k,v)=>{if(!v)return'';
+if(/CHANNEL_IDS?$|FORCE_SUB/.test(k))return v.split(/[,\s]+/).filter(Boolean).every(x=>/^-100\d+$/.test(x))?'':'Sirf -100... wali ID daalein.';
+if(/_GROUP$|^(OFFICIAL|UPDATE)_CHANNEL$/.test(k))return /^(https:\/\/t\.me\/\S+|@\w+)$/.test(v)?'':'Numeric ID nahi. https://t.me/... ya @username daalein.';return''};
+
+const fields=list=>list.map(k=>`<div class="glass"><label><code>${k}</code><input data-k="${k}" autocomplete="off" spellcheck="false" type="${/TOKEN|URI|URL$|API_KEY/.test(k)&&k!='BANNER_URL'?'password':'text'}"></label><p class="text-sm text-pink-300" data-err="${k}"></p><details class="mt-2 text-sm"><summary>Yeh kahan se milega?</summary><p>${help[k]}</p></details></div>`).join('');
+
+const env=()=>keys.map(k=>`${k}=${(vals[k]||'').trim()}`).join('\n')+'\n';
+
+const deploy={
+Render:['Bot ka code apne GitHub repo mein rakhein. <code>.env</code> commit na karein.','render.com → New → Web Service → repo connect karein.','Dockerfile ho to Docker runtime chunein, warna README wale build/start commands daalein.','Environment section mein .env ki values add karein.','Deploy karein aur Logs check karein. Free service idle hone par so sakti hai.'],
+Koyeb:['Code GitHub par push karein, <code>.env</code> ke bina.','koyeb.com → Create Service → GitHub repo chunein.','Builder mein Dockerfile ya Buildpack (README ke commands) chunein.','Environment variables add karein, secrets ko Secret rakhein.','Exposed port ko <code>PORT</code> se match karke Deploy karein, phir logs dekhein.'],
+'Docker / VPS':['VPS par Docker install karein.','<code>git clone</code> se apna repo laayein aur us folder mein jaayein (Dockerfile zaroori hai).','Download ki hui file ko usi folder mein <code>.env</code> naam se rakhein.','<code>docker build -t moviebot .</code>','<code>docker run -d --name moviebot --restart unless-stopped --env-file .env moviebot</code>','<code>docker logs -f moviebot</code> se check karein.']};
+
+const faq=[
+['Private channel ki ID kaise milegi?','Channel ke kisi message ka link copy karein. <code>t.me/c/1234567890/5</code> ho to ID <code>-1001234567890</code> hai.'],
+['Bot channel mein kaam nahi kar raha?','Bot ko har backend channel mein Admin banayein aur zaroori permissions (post, invite links) dein.'],
+['Free MongoDB aur Redis kaise milega?','MongoDB Atlas ka free cluster aur Upstash ya Redis Cloud ka free plan use karein. Limits unki site par check karein.'],
+['Button par "wrong link" error?','Button variable mein -100 ID mat daalein. Poora https://t.me/... link ya @username daalein, phir redeploy karein.'],
+['Bot reply nahi karta?','Logs dekhein, BOT_TOKEN aur MONGO_URI check karein, aur ek hi token se do instance na chalayein.'],
+['MIT License attribution ka rule?','Copies ya bade hisson mein copyright notice aur MIT license text saath rakhna zaroori hai. Raj Dev (@raj_dev_01) ka credit na hatayein.']];
+
+const names=['Platform','Required .env','Channels & Buttons','Optional','.env Generator','Deploy'];
+function wizard(){
+const s=[
+()=>`<div class="grid md:grid-cols-3 gap-4">${Object.keys(deploy).map((p,i)=>`<button class="glass tilt ${p==plat?'on':''}" data-plat="${p}" aria-pressed="${p==plat}">${art(['☁️','🚀','🐳'][i],20+i)}<h3>${p}</h3></button>`).join('')}</div>`,
+()=>`<div class="grid md:grid-cols-2 gap-3">${fields(G.main)}</div>`,
+()=>`<div class="rounded-2xl border-2 border-amber-400 bg-red-950/60 p-4 mb-4"><b>⚠️ Dhyan dein</b><p>Backend channels (<code>DB_CHANNEL_IDS, LOG_CHANNEL_ID, UPDATE_CHANNEL_ID, FORCE_SUB_CHANNELS</code>) mein sirf <code>-100...</code> ID, aur bot Admin ho.</p><p class="mt-2">Buttons (<code>MOVIE_GROUP, OFFICIAL_CHANNEL, UPDATE_CHANNEL, SUPPORT_GROUP</code>) mein numeric ID MAT daalein, sirf <code>https://t.me/...</code> ya <code>@username</code>.</p></div><div class="grid md:grid-cols-2 gap-3">${fields(G.ch)}</div>`,
+()=>`<div class="grid md:grid-cols-2 gap-3">${fields(G.opt)}</div>`,
+()=>`<p>Values aapke browser mein hi rehti hain, kahin bheji nahi jaati. Page reload par mit jaati hain.</p><p class="my-2 text-pink-300">${G.main.filter(k=>!vals[k]?.trim()).length} required values khaali hain. ${keys.filter(k=>bad(k,vals[k]?.trim())).length} values galat format mein hain.</p><details class="glass my-3"><summary>Preview (secrets dikhenge)</summary><pre id="pre"></pre></details><button class="btn on" id="copy">Copy .env</button> <button class="btn" id="dl">Download .env</button> <span id="msg" role="status"></span>`,
+()=>`<h3 class="mb-3">${plat} par deploy</h3><ol class="space-y-3">${deploy[plat].map((t,i)=>`<li class="glass in"><b>${i+1}.</b> ${t}</li>`).join('')}</ol>`];
+return `<div class="flex gap-2 overflow-x-auto pb-3">${names.map((n,i)=>`<button class="btn text-sm whitespace-nowrap ${i==step?'on':''}" data-step="${i}">${i+1}. ${n}</button>`).join('')}</div><h2 class="text-xl my-4">${names[step]}</h2><div class="in">${s[step]()}</div><div class="flex justify-between mt-6"><button class="btn" data-step="${step-1}" ${step?'':'style="visibility:hidden"'}>← Back</button><button class="btn on" data-step="${step+1}" ${step<5?'':'style="visibility:hidden"'}>Next →</button></div>`}
+
+function render(){
+$('#main').innerHTML=tab==0?`<h2 class="text-2xl mb-5">Bot kaise use karein?</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">${guide.map(card).join('')}</div>`:tab==1?wizard():`<h2 class="text-2xl mb-5">Sawal-Jawab</h2>${faq.map(f=>`<details class="glass mb-3 in"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}`;
+$$('[data-nav]').forEach(n=>n.innerHTML=TABS.map((t,i)=>`<button class="btn ${i==tab?'on':''}" data-tab="${i}" aria-pressed="${i==tab}">${t}</button>`).join(''));
+$$('[data-k]').forEach(e=>{e.value=vals[e.dataset.k]||'';check(e)});
+if($('#pre'))$('#pre').textContent=env();
+progress()}
+function check(e){const k=e.dataset.k;$(`[data-err="${k}"]`).textContent=bad(k,e.value.trim())}
+function progress(){const h=document.documentElement,p=Math.min(1,scrollY/(h.scrollHeight-innerHeight||1));$('#bar').style.transform=`scaleX(${p})`;$('#bar').style.filter=`hue-rotate(${p*140}deg)`;$('#status').textContent=(tab==1?`Step ${step+1}/6`:TABS[tab])+` | ${Math.round(p*100)}%`}
+addEventListener('scroll',progress,{passive:true});
+addEventListener('input',e=>{if(e.target.dataset.k){vals[e.target.dataset.k]=e.target.value;check(e.target)}});
+addEventListener('click',async e=>{
+const b=e.target.closest('button,.btn');if(!b)return;
+if(b.classList.contains('btn')){const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='rip';s.style.left=e.clientX-r.left-6+'px';s.style.top=e.clientY-r.top-6+'px';b.append(s);setTimeout(()=>s.remove(),600)}
+const d=b.dataset;
+if(b.id=='copy'){try{await navigator.clipboard.writeText(env());$('#msg').textContent='Copied .env'}catch{$('#pre').parentElement.open=true;$('#msg').textContent='Copy nahi hua. Preview se manually copy karein.'}}
+if(b.id=='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([env()],{type:'text/plain'}));a.download='.env';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('#msg').textContent='Download shuru. Naam badle to .env kar dein.'}
+if(d.tab||d.step||d.plat){setTimeout(()=>{if(d.tab)tab=+d.tab;if(d.step)step=+d.step;if(d.plat)plat=d.plat;render();if(!d.plat)$('#main').scrollIntoView()},160)}});
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;$$('.tilt').forEach(c=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=Math.abs(x)<.5&&Math.abs(y)<.5?`perspective(700px) rotateX(${-y*10}deg) rotateY(${x*10}deg)`:''})});
+render();
+
+(()=>{if(!window.THREE)return;const cv=$('#scene');let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch{return}
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,100),W=new THREE.Group();C.position.z=9;S.add(W);
+const M=(g,c,w=true,o=1)=>new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,wireframe:w,transparent:true,opacity:o}));
+const orb=new THREE.Group();orb.add(M(new THREE.IcosahedronGeometry(1.5,1),0x22e4ff),M(new THREE.SphereGeometry(1.1,32,32),0x7c3aed,false,.55));
+[-.45,.45].forEach(x=>{const eye=M(new THREE.SphereGeometry(.16,16,16),0xffffff,false);eye.position.set(x,.2,1.5);orb.add(eye)});
+orb.add(M(new THREE.TorusGeometry(2.1,.03,8,90),0xff4fc3,false));orb.position.y=1;W.add(orb);
+const reels=[-1,1].map(s=>{const g=new THREE.Group();g.add(M(new THREE.TorusGeometry(.8,.14,10,40),0x9b6bff,false));for(let i=0;i<3;i++){const k=M(new THREE.BoxGeometry(1.5,.1,.1),0xff4fc3,false);k.rotation.z=i*Math.PI/3;g.add(k)}g.position.set(s*4,s,-1);W.add(g);return g});
+const pos=new Float32Array(1200).map(()=>(Math.random()-.5)*22),pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x7defff,size:.05}));W.add(stars);
+let mx=0,my=0,seen=true;const move=e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5};
+addEventListener('pointermove',move,{passive:true});addEventListener('touchmove',e=>move(e.touches[0]),{passive:true});
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();reels.forEach((g,i)=>g.position.x=(i?1:-1)*Math.min(4,C.aspect*3.6))};
+addEventListener('resize',size);size();new IntersectionObserver(a=>seen=a[0].isIntersecting).observe(cv);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const loop=t=>{if(!still)requestAnimationFrame(loop);if(!seen)return;t=(t||0)/1000;W.rotation.y+=(mx*.7-W.rotation.y)*.05;W.rotation.x+=(my*.4-W.rotation.x)*.05;orb.children[0].rotation.y=t*.4;orb.children[4].rotation.set(1.3,t*.5,0);orb.position.y=1+Math.sin(t)*.2;reels.forEach((g,i)=>g.rotation.z=t*(i?1:-1));stars.rotation.y=t*.02;R.render(S,C)};loop()})();
+</script>
+</body>
+</html>
